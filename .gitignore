@@ -1,0 +1,6 @@
+bakery-app/data/*.json
+!bakery-app/data/.gitkeep
+*.xlsx
+*.zip
+.env
+node_modules/
