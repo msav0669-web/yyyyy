@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2d231e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Хлебник • Пекарня №1 — Учёт, остатки и аналитика</title>
+  <style>
+    :root {
+      --bg-cream: #fbf8f3;
+      --bg-card-soft: #f5efe6;
+      --espresso: #2d231e;
+      --espresso-light: #463730;
+      --honey: #e69d24;
+      --honey-hover: #cf8814;
+      --terracotta: #d95d30;
+      --accent-blue: #25638f;
+      --green-ok: #2b8a3e;
+      --text-dark: #261e1a;
+      --text-muted: #786c63;
+      --border-light: #e8dfd3;
+      --white: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      line-height: 1.5;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--honey);
+      outline-offset: 2px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 32px;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .brand-emblem {
+      background: var(--espresso);
+      color: var(--honey);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+      border: 2px solid var(--honey);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--espresso);
+      display: block;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-pill-btn {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-light);
+      color: var(--espresso);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .app-pill-btn:hover {
+      border-color: var(--honey);
+    }
+
+    .header-phone {
+      text-align: right;
+    }
+
+    .header-phone strong {
+      display: block;
+      font-size: 14px;
+      color: var(--espresso);
+    }
+
+    .header-phone span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .work-toolbar-strip {
+      background: var(--white);
+      border-bottom: 1px solid var(--border-light);
+      padding: 14px 8%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .period-switch {
+      display: inline-flex;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .period-btn {
+      border: none;
+      background: transparent;
+      color: var(--espresso);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 15px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .period-btn.active {
+      background: var(--espresso);
+      color: var(--honey);
+    }
+
+    .toolbar-filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .point-badge-fixed {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-light);
+      color: var(--espresso);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .toolbar-filters input {
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-cream);
+      font-size: 13px;
+      color: var(--text-dark);
+      outline: none;
+      min-width: 240px;
+    }
+
+    .toolbar-filters input:focus {
+      border-color: var(--honey);
+    }
+
+    .stats-strip {
+      background: var(--espresso);
+      color: var(--white);
+      padding: 24px 8%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      border-top: 3px solid var(--honey);
+    }
+
+    .stat-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stat-icon {
+      font-size: 28px;
+      color: var(--honey);
+    }
+
+    .stat-num {
+      font-size: 25px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--white);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #cbbeb5;
+      margin-top: 4px;
+    }
+
+    .workspace-wrapper {
+      padding: 32px 8% 64px;
+      background: var(--bg-cream);
+    }
+
+    .workspace-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .section-heading {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--terracotta);
+      margin: 0 0 6px;
+    }
+
+    .section-sub {
+      color: var(--text-muted);
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green-ok);
+    }
+
+    /* Проактивный блок AI наверху единого экрана */
+    .ai-radar-panel {
+      background: linear-gradient(145deg, #2d231e 0%, #3a2c25 100%);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 24px 26px;
+      border-top: 4px solid var(--honey);
+      box-shadow: 0 12px 30px rgba(45, 35, 30, 0.14);
+      margin-bottom: 24px;
+    }
+
+    .ai-radar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .ai-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-badge {
+      background: var(--honey);
+      color: var(--espresso);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 11px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .ai-radar-panel h3 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--white);
+    }
+
+    .ai-auto-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .ai-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ai-card.alert-card {
+      border-color: rgba(217, 93, 48, 0.75);
+      background: linear-gradient(160deg, rgba(217, 93, 48, 0.22), rgba(255, 255, 255, 0.06));
+    }
+
+    .ai-card.finance-card {
+      border-top: 3px solid #4cc366;
+      background: linear-gradient(160deg, rgba(43, 138, 62, 0.16), rgba(255, 255, 255, 0.06));
+    }
+
+    .ai-card.goods-card {
+      border-top: 3px solid #59a8e8;
+      background: linear-gradient(160deg, rgba(37, 99, 143, 0.2), rgba(255, 255, 255, 0.06));
+    }
+
+    .ai-card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--honey);
+      font-weight: 800;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .ai-pill-tag {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--white);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: none;
+    }
+
+    .ai-missing-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .ai-missing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--terracotta);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .ai-ok-note {
+      color: #a8e6b4;
+      font-weight: 700;
+    }
+
+    /* Красивый блок Финансов и маржи внутри отчётов-карточки */
+    .ai-finance-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .ai-big-metric {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .ai-metric-caption {
+      font-size: 12px;
+      color: #d6c8be;
+      margin-top: 3px;
+    }
+
+    .margin-ring {
+      --pct: 63;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: conic-gradient(#4cc366 calc(var(--pct) * 1%), rgba(255, 255, 255, 0.14) 0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .margin-ring-inner {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #2f241f;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+    }
+
+    .margin-ring-inner strong {
+      font-size: 13px;
+      color: #7ee294;
+    }
+
+    .margin-ring-inner span {
+      font-size: 9px;
+      color: #cbbeb5;
+      text-transform: uppercase;
+    }
+
+    .ai-split-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .ai-split-margin {
+      background: #4cc366;
+      height: 100%;
+    }
+
+    .ai-split-expense {
+      background: var(--terracotta);
+      height: 100%;
+    }
+
+    .ai-mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ai-mini-box {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 7px 10px;
+    }
+
+    .ai-mini-box span {
+      display: block;
+      font-size: 11px;
+      color: #cbbeb5;
+    }
+
+    .ai-mini-box strong {
+      font-size: 13px;
+      color: #ffffff;
+    }
+
+    /* Красивый блок Оборота товара внутри отчётов-карточки */
+    .goods-flow-visual {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .goods-flow-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .goods-flow-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #e7ddd6;
+    }
+
+    .goods-flow-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .goods-flow-in {
+      height: 100%;
+      background: linear-gradient(90deg, #4cc366, #7ee294);
+      border-radius: 999px;
+    }
+
+    .goods-flow-out {
+      height: 100%;
+      background: linear-gradient(90deg, #e69d24, #f5be5b);
+      border-radius: 999px;
+    }
+
+    .goods-delta-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-top: 4px solid var(--honey);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 3px 12px rgba(45, 35, 30, 0.03);
+    }
+
+    .kpi-card.alert { border-top-color: var(--terracotta); }
+    .kpi-card.good { border-top-color: var(--green-ok); }
+    .kpi-card.net { border-top-color: var(--accent-blue); }
+
+    .kpi-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--espresso);
+      line-height: 1.15;
+    }
+
+    .kpi-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Единая сетка: слева остатки + отчёт продаж + аналитика, справа закупка + операции + журнал */
+    .unified-grid {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .main-stack,
+    .side-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 4px 16px rgba(45, 35, 30, 0.04);
+      overflow-x: auto;
+    }
+
+    .panel-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 18px;
+      color: var(--espresso);
+    }
+
+    .toggle-low-btn {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-light);
+      color: var(--espresso);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .toggle-low-btn.active {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+      color: var(--white);
+    }
+
+    .primary-btn {
+      background: var(--espresso);
+      color: var(--honey);
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover { background: var(--espresso-light); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 540px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--bg-card-soft);
+      color: var(--espresso);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tbody tr:hover { background: #fcfaf6; }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-card-soft);
+      color: var(--espresso);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover { background: var(--honey); color: var(--espresso); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-pill.ok { background: #ebf8ee; color: var(--green-ok); }
+    .status-pill.low { background: #fdeee9; color: var(--terracotta); }
+    .status-pill.high { background: #fff1d6; color: #88500a; }
+    .progress-fill.high-bar { background: var(--honey); }
+    .limit-input { width: 76px; padding: 5px 7px; border: 1px solid var(--border-light); border-radius: 6px; font: inherit; }
+    .site-tabs { display:flex; gap:5px; }
+    .site-tabs a { color:var(--espresso); text-decoration:none; padding:8px 11px; border-radius:8px; font-size:13px; font-weight:700; }
+    .site-tabs a.active,.site-tabs a:hover { background:var(--bg-card-soft); }
+    .live-box { margin:20px 8%; padding:18px 22px; background:#fff; border:2px solid var(--honey); border-radius:12px; }
+    .live-box h2 { margin:0 0 6px; color:var(--espresso); font-size:20px; }
+    .live-box p { margin:6px 0; }
+    .live-box a { color:var(--terracotta); font-weight:700; }
+    #staffAccessPanel { display:none!important; }
+    @media(max-width:900px){.site-tabs{order:3;width:100%;}header{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:10px;}}
+
+    .progress-wrap {
+      width: 100px;
+      height: 6px;
+      background: #ece3d5;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .progress-fill { height: 100%; }
+    .progress-fill.ok-bar { background: var(--green-ok); }
+    .progress-fill.low-bar { background: var(--terracotta); }
+
+    /* Отчёт продаж по позициям и остатки */
+    .sales-report-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .sales-summary-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sales-mini-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--white);
+      border: 1px solid var(--border-light);
+    }
+
+    .sell-btn {
+      background: var(--honey);
+      color: var(--espresso);
+      border: none;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sell-btn:hover {
+      background: var(--honey-hover);
+    }
+
+    .sold-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #e7f2fa;
+      color: var(--accent-blue);
+    }
+
+    /* Улучшенная визуальная секция Финансов, маржи и оборота товара */
+    .analytics-showcase {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .showcase-card {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .showcase-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .showcase-card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--espresso);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .showcase-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ebf8ee;
+      color: var(--green-ok);
+    }
+
+    .showcase-pill.blue {
+      background: #e7f2fa;
+      color: var(--accent-blue);
+    }
+
+    .analytics-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .analytics-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .analytics-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .analytics-track {
+      height: 11px;
+      background: #e9e0d3;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .analytics-fill-rev { background: linear-gradient(90deg, #2b8a3e, #40b357); height: 100%; border-radius: 999px; }
+    .analytics-fill-exp { background: linear-gradient(90deg, #d95d30, #ed7b51); height: 100%; border-radius: 999px; }
+    .analytics-fill-net { background: linear-gradient(90deg, #25638f, #3b89bf); height: 100%; border-radius: 999px; }
+    .analytics-fill-in  { background: linear-gradient(90deg, #2b8a3e, #48bd60); height: 100%; border-radius: 999px; }
+    .analytics-fill-out { background: linear-gradient(90deg, #cf8814, #e69d24); height: 100%; border-radius: 999px; }
+
+    .showcase-footer-note {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .showcase-footer-note strong {
+      color: var(--espresso);
+    }
+
+    .margin-badge-table {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #ebf8ee;
+      color: var(--green-ok);
+    }
+
+    .goods-delta-table {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .auto-order-panel {
+      background: var(--espresso);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 22px;
+      border-top: 4px solid var(--honey);
+    }
+
+    .auto-order-panel h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--honey);
+    }
+
+    .auto-order-panel p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #cbbeb5;
+    }
+
+    .deficit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .deficit-item {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .deficit-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .deficit-item strong { font-size: 14px; color: var(--white); }
+
+    .deficit-need {
+      background: var(--terracotta);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .deficit-meta { font-size: 12px; color: #cbbeb5; }
+
+    .quick-entry-card,
+    .log-panel {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 16px rgba(45, 35, 30, 0.04);
+    }
+
+    .quick-entry-card h3,
+    .log-panel h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--espresso);
+    }
+
+    .quick-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .quick-form .full { grid-column: 1 / -1; }
+
+    .quick-form select,
+    .quick-form input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-cream);
+      font-size: 13px;
+      color: var(--text-dark);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-entry {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+    }
+
+    .log-entry-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--espresso);
+      margin-bottom: 2px;
+    }
+
+    .log-entry-time { color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .log-entry-desc { color: var(--text-muted); }
+
+    /* Экран входа и управление сотрудниками */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(145deg, #241b17 0%, #3a2c25 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-overlay.hidden {
+      display: none;
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 410px;
+      background: var(--white);
+      border-radius: 18px;
+      padding: 30px 28px;
+      border-top: 5px solid var(--honey);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .auth-logo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--espresso);
+      color: var(--honey);
+      border: 2px solid var(--honey);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .auth-box h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--espresso);
+    }
+
+    .auth-box p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .auth-field label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--espresso);
+    }
+
+    .auth-field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-cream);
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+
+    .auth-field input:focus {
+      border-color: var(--honey);
+      outline: none;
+    }
+
+    .auth-error {
+      background: #fdeee9;
+      color: var(--terracotta);
+      border: 1px solid rgba(217, 93, 48, 0.35);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .auth-submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--espresso);
+      color: var(--honey);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .auth-submit-btn:hover {
+      background: var(--espresso-light);
+    }
+
+    .auth-hint-box {
+      margin-top: 16px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-light);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--espresso);
+      color: var(--honey);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .staff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .staff-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+
+    .staff-row strong {
+      color: var(--espresso);
+      display: block;
+    }
+
+    .staff-row span {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .staff-del-btn {
+      border: 1px solid rgba(217, 93, 48, 0.35);
+      background: #fdeee9;
+      color: var(--terracotta);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      background: var(--espresso);
+      color: #cbbeb5;
+      padding: 24px 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1120px) {
+      .stats-strip, .kpi-row { grid-template-columns: repeat(2, 1fr); }
+      .ai-auto-grid, .unified-grid, .analytics-showcase, .sales-report-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 12px 16px; height: auto; flex-wrap: wrap; }
+      .header-phone { display: none; }
+      .stats-strip, .kpi-row { grid-template-columns: 1fr; }
+      .toolbar-filters { justify-content: stretch; }
+      .toolbar-filters input { min-width: 0; width: 100%; }
+    }
+  
+    #logoutBtn,#staffAccessPanel{display:none!important}
+  </style>
+</head>
+<body>
+  <div style="background:#fff1d6;color:#633b22;padding:11px 20px;text-align:center;font:700 15px Segoe UI,Arial,sans-serif">Публичная проба сайта · Только тестовые данные · Рабочая Excel-база и iiko не подключены</div>
+
+  <!-- ЭКРАН ВХОДА ДЛЯ СОТРУДНИКОВ -->
+  <div class="auth-overlay" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-box">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">🥐</div>
+        <div>
+          <h2 id="authTitle">Хлебник • Пекарня №1</h2>
+          <p>Вход в систему учёта для сотрудников</p>
+        </div>
+      </div>
+
+      <form id="loginForm">
+        <p class="auth-hint">Публичная проба: вход выполняется автоматически, рабочие учётные записи не используются.</p>
+        <div class="auth-field">
+          <label for="loginInput">Логин сотрудника</label>
+          <input type="text" id="loginInput" autocomplete="username" placeholder="Введите логин" required>
+        </div>
+
+        <div class="auth-field">
+          <label for="passwordInput">Пароль</label>
+          <input type="password" id="passwordInput" autocomplete="current-password" placeholder="Введите пароль" required>
+        </div>
+
+        <div class="auth-error" id="authError">Неверный логин или пароль</div>
+
+        <button type="submit" class="auth-submit-btn">Войти в панель учёта</button>
+      </form>
+</div>
+  </div>
+
+  <!-- Верхняя панель -->
+  <header>
+    <div class="brand">
+      <span class="brand-emblem">🥐</span>
+      <span>
+        <span class="brand-title">Хлебник</span>
+        <span class="brand-sub">Пекарня №1 • единая панель учёта и отчётов</span>
+      </span>
+    </div>
+
+    <nav class="site-tabs" aria-label="Разделы сайта"><a class="active" href="./index.html">Главная</a><a href="./excel.html">База Excel и анализ</a></nav>
+    <div class="header-actions">
+      <span class="user-chip" id="currentUserChip">👤 Гость</span>
+      <button type="button" class="app-pill-btn" id="installAppBtn" style="display:none;">📲 Установить</button>
+      <button type="button" class="app-pill-btn" id="exportJsonBtn" title="Скачать резервную копию данных">💾 Экспорт</button>
+      <button type="button" class="app-pill-btn" id="resetDataBtn" title="Сбросить к исходным данным">↺ Сброс</button>
+      <button type="button" class="app-pill-btn" id="logoutBtn" title="Выйти из аккаунта">🚪 Выйти</button>
+      <div class="header-phone">
+        <strong id="headerPeriodLabel">День • Смена</strong>
+        <span>Пекарня №1 • Автосохранение</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="live-box" aria-label="Живой учёт">
+    <h2>Оперативный учёт сегодня</h2>
+    <p id="liveDashboardContent">Загружаю продажи и остатки…</p>
+    <p><a href="./excel.html">Провести продажу и открыть живую таблицу →</a></p>
+    <p style="color:var(--text-muted);font-size:13px;">Сводка и операции ниже — прежние демонстрационные данные в браузере. Для фактического учёта используйте вкладку «База Excel и анализ».</p>
+  </section>
+
+  <!-- Единая панель выбора периода и поиска -->
+  <div class="work-toolbar-strip">
+    <div class="period-switch" role="group" aria-label="Выбор периода отчёта">
+      <button type="button" class="period-btn active" data-period="day">День</button>
+      <button type="button" class="period-btn" data-period="week">Неделя</button>
+      <button type="button" class="period-btn" data-period="month">Месяц</button>
+      <button type="button" class="period-btn" data-period="quarter">Квартальный отчёт</button>
+    </div>
+
+    <div class="toolbar-filters">
+      <span class="point-badge-fixed">📍 Пекарня №1</span>
+      <input type="text" id="globalSearch" placeholder="🔍 Поиск по сырью, товару или журналу...">
+    </div>
+  </div>
+
+  <!-- Сводная полоса ключевых цифр -->
+  <div class="stats-strip">
+    <div class="stat-box">
+      <div class="stat-icon">💰</div>
+      <div>
+        <div class="stat-num" id="statMoney">0 ₽</div>
+        <div class="stat-label" id="statMoneySub">выручка • расход: 0 ₽</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon">📦</div>
+      <div>
+        <div class="stat-num" id="statGoods">0 ед.</div>
+        <div class="stat-label" id="statGoodsSub">движение товара за период</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon">⚖️</div>
+      <div>
+        <div class="stat-num" id="statStockOk">0 / 0</div>
+        <div class="stat-label">остатков в норме</div>
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-icon">⚠️</div>
+      <div>
+        <div class="stat-num" id="statLow" style="color: var(--honey);">0 поз.</div>
+        <div class="stat-label">не хватает на складе</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЕДИНОЕ РАБОЧЕЕ ПРОСТРАНСТВО -->
+  <main class="workspace-wrapper">
+    <div class="workspace-header">
+      <div>
+        <h1 class="section-heading" id="mainHeading">Учёт, остатки и аналитика • Пекарня №1</h1>
+        <p class="section-sub" id="mainSubtitle">Контроль запасов Пекарни №1, движение товара и финансовые операции за день.</p>
+      </div>
+      <div class="sync-badge">
+        <span class="sync-dot"></span>
+        <span id="syncPeriodBadge">Отчёт: День</span>
+      </div>
+    </div>
+
+    <!-- 1. АВТОМАТИЧЕСКИЙ AI-РАДАР -->
+    <section class="ai-radar-panel" aria-label="Автоматический анализ">
+      <div class="ai-radar-head">
+        <div class="ai-title-wrap">
+          <span class="ai-badge">Контроль запасов</span>
+          <h3>Автоматический контроль остатков, маржи и товарного оборота Пекарни №1</h3>
+        </div>
+        <span style="font-size:12px;color:#cbbeb5;" id="aiScopeLabel">Обновляется автоматически • День</span>
+      </div>
+
+      <div class="ai-auto-grid">
+        <div class="ai-card alert-card" id="aiMissingCard">
+          <div class="ai-card-title">
+            <span>🚨 Чего не хватает прямо сейчас</span>
+            <span class="ai-pill-tag" id="aiMissingCountBadge">0 поз.</span>
+          </div>
+          <div id="aiMissingContent"></div>
+        </div>
+
+        <div class="ai-card finance-card" id="aiFinanceCard"></div>
+
+        <div class="ai-card goods-card" id="aiGoodsCard"></div>
+      </div>
+    </section>
+
+    <!-- 2. ЧЕТЫРЕ KPI-КАРТОЧКИ ПЕРИОДА -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-title">Выручка за период</div>
+        <div class="kpi-value" id="kpiRevenue">0 ₽</div>
+        <div class="kpi-note" id="kpiRevenueNote">Пекарня №1 • День</div>
+      </div>
+      <div class="kpi-card alert">
+        <div class="kpi-title">Расходы на закупку / смену</div>
+        <div class="kpi-value" id="kpiExpense" style="color: var(--terracotta);">0 ₽</div>
+        <div class="kpi-note" id="kpiExpenseNote">Сырьё, поставки и текущие расходы</div>
+      </div>
+      <div class="kpi-card good">
+        <div class="kpi-title">Приход / расход товара</div>
+        <div class="kpi-value" id="kpiGoodsFlow" style="color: var(--green-ok);">0 / 0</div>
+        <div class="kpi-note">Движение товарных единиц</div>
+      </div>
+      <div class="kpi-card net">
+        <div class="kpi-title">Чистый итог</div>
+        <div class="kpi-value" id="kpiNet" style="color: var(--accent-blue);">0 ₽</div>
+        <div class="kpi-note" id="kpiNetNote">Выручка минус расход</div>
+      </div>
+    </div>
+
+    <!-- 3. ЕДИНАЯ РАБОЧАЯ СЕТКА -->
+    <div class="unified-grid">
+      <div class="main-stack">
+        <!-- Таблица склада и остатков -->
+        <section class="panel">
+          <div class="panel-head-row">
+            <h2 class="panel-title">Склад и остатки сырья • Пекарня №1</h2>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="toggle-low-btn" id="lowOnlyBtn">Только нехватка</button>
+              <span style="font-size:12px;color:var(--text-muted);">Кнопки <strong>− / +</strong> обновляют остаток и отчётов</span>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Наименование сырья</th>
+                <th>Остаток</th>
+                <th>Мин. норма</th>
+                <th>Макс. остаток</th>
+                <th>Статус</th>
+                <th>Отклонение</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </section>
+
+        <!-- Отчёт: Что продали и что осталось -->
+        <section class="panel" id="salesReportPanel">
+          <div class="panel-head-row">
+            <h2 class="panel-title" id="salesReportHeading">Отчёт: списано за всё время и текущий остаток • Пекарня №1</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="toggle-low-btn" id="copyReportBtn">📋 Копировать отчёт</button>
+              <button type="button" class="app-pill-btn" id="downloadReportCsvBtn">⬇ CSV-отчёт</button>
+            </div>
+          </div>
+
+          <div class="sales-report-grid">
+            <div class="sales-summary-box">
+              <div style="font-size:13px;font-weight:800;color:var(--espresso);">☕ Быстрое списание / продажа по позиции</div>
+              <form id="quickItemSaleForm" class="quick-form">
+                <select id="saleItemSelect" class="full"></select>
+                <input type="number" id="saleItemQty" min="0.1" step="any" placeholder="Списано за всё время (напр. 2 или 0.5)" required>
+                <input type="number" id="saleItemSum" min="0" step="any" placeholder="Выручка с продажи, ₽ (опц.)">
+                <button type="submit" class="primary-btn full">Зафиксировать продажу / списание</button>
+              </form>
+            </div>
+
+            <div class="sales-summary-box" id="reportTotalsBox"></div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table style="min-width:620px;">
+              <thead>
+                <tr>
+                  <th>Позиция / Сырьё</th>
+                  <th>Списано за всё время</th>
+                  <th>Остаток сейчас</th>
+                  <th>Мин. норма</th>
+                  <th>Стоимость по цене позиции</th>
+                  <th>Действие</th>
+                </tr>
+              </thead>
+              <tbody id="salesReportBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Финансы, маржа и оборот товара -->
+        <section class="panel">
+          <div class="panel-head-row">
+            <h2 class="panel-title" id="analyticsHeading">Финансы, маржа и оборот товара • День</h2>
+            <span style="font-size:12px;color:var(--text-muted);">Детальная аналитика и сравнение 4 отчётных периодов</span>
+          </div>
+
+          <div class="analytics-showcase">
+            <div class="showcase-card" id="financeShowcaseCard"></div>
+            <div class="showcase-card" id="goodsShowcaseCard"></div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table style="min-width:560px;">
+              <thead>
+                <tr>
+                  <th>Период</th>
+                  <th>Выручка</th>
+                  <th>Расход</th>
+                  <th>Чистый итог</th>
+                  <th>Маржа</th>
+                  <th>Оборот товара (+/-)</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Правая колонка -->
+      <aside class="side-stack">
+        <div class="auto-order-panel">
+          <h3>🛒 Сводка к закупке</h3>
+          <p>Позиции Пекарни №1, которые контроль отметил ниже минимальной нормы.</p>
+          <div class="deficit-list" id="deficitList"></div>
+        </div>
+
+        <div class="quick-entry-card">
+          <h3>➕ Внести операцию (<span id="entryPeriodHint">День</span>)</h3>
+          <form id="quickEntryForm" class="quick-form">
+            <select id="entryType" class="full">
+              <option value="revenue">Выручка (+₽)</option>
+              <option value="expense">Расход (-₽)</option>
+              <option value="incoming">Приход товара (+ед.)</option>
+              <option value="outgoing">Расход / продажа товара (-ед.)</option>
+            </select>
+            <select id="entryTargetItem" class="full" style="display:none;"></select>
+            <input type="number" id="entryValue" min="0.1" step="any" placeholder="Сумма или кол-во" required>
+            <input type="text" id="entryNote" placeholder="Комментарий (напр. Смена)">
+            <button type="submit" class="primary-btn full">Записать в учёт</button>
+          </form>
+        </div>
+
+        <div class="log-panel">
+          <h3>📋 Журнал денег и товара</h3>
+          <div class="log-list" id="supplyLogList"></div>
+        </div>
+
+        <div class="quick-entry-card" id="staffAccessPanel" style="display:none;">
+          <h3>🔐 Доступы сотрудников</h3>
+          <div class="staff-list" id="staffList"></div>
+          <form id="addStaffForm" class="quick-form">
+            <input type="text" id="newStaffName" placeholder="Имя (напр. Анна)" required>
+            <input type="text" id="newStaffLogin" placeholder="Логин (напр. anna)" required>
+            <input type="text" id="newStaffPass" placeholder="Пароль" required>
+            <select id="newStaffRole">
+              <option value="staff">Сотрудник смены</option>
+              <option value="admin">Управляющий</option>
+            </select>
+            <button type="submit" class="primary-btn full">+ Добавить сотрудника</button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div><strong>Хлебник • Пекарня №1</strong> • Единое приложение учёта и контроля запасов</div>
+    <div>День • Неделя • Месяц • Квартальный отчёт</div>
+  </footer>
+
+  <script src="./demo-api.js" defer></script>
+  <script src="./dashboard.js" defer></script>
+</body>
+</html>
